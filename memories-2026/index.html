@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f5">
+  <title>Our 2026 — Little memories</title>
+  <style>
+    :root { --ink:#f0e9ed; --muted:#a69ba3; --rose:#ff4d55; --paper:#282328; --line:#3b353b; --plum:#332d33; }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:#211e22; font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .page { max-width:1500px; margin:auto; padding:24px 42px 56px; transition:filter .25s ease, transform .25s ease; }
+    body.modal-open { overflow:hidden; }
+    body.modal-open .page { filter:blur(7px) brightness(.58); transform:scale(.99); pointer-events:none; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+    .back { color:inherit; text-decoration:none; letter-spacing:.03em; text-transform:none; font-size:14px; }
+    .back:hover { color:var(--rose) }
+    .hero { text-align:left; padding:38px 0 30px; }
+    .eyebrow { color:var(--rose); font-size:12px; letter-spacing:.2em; text-transform:uppercase; font-weight:700; }
+    h1 { font-family:ui-sans-serif,system-ui,sans-serif; font-size:clamp(48px,6vw,72px); line-height:1.02; letter-spacing:-.045em; font-weight:350; margin:0 0 14px; }
+    h1 em { color:var(--rose); font-weight:400 }
+    .intro { color:var(--muted); max-width:470px; line-height:1.7; margin:0; font-size:15px; }
+    .year-stamp { display:none; }
+    .song-stage { position:fixed; inset:0; z-index:12; display:grid; place-items:center; padding:22px; background:#141116d9; backdrop-filter:blur(10px); transition:background .55s ease,backdrop-filter .55s ease; }
+    .song-stage.compact { display:block; padding:0; background:transparent; backdrop-filter:none; pointer-events:none; }
+    .record-player { position:fixed; z-index:1; left:50%; top:50%; width:min(350px,calc(100vw - 40px)); padding:25px 25px 22px; transform:translate(-50%,-50%); border:1px solid #4a434c; border-radius:20px; color:#f1ebef; text-align:center; background:linear-gradient(150deg,#302b32,#211e23 78%); box-shadow:0 26px 100px #0009,inset 0 1px #ffffff0b; transition:left .68s cubic-bezier(.2,.8,.2,1),top .68s cubic-bezier(.2,.8,.2,1),right .68s cubic-bezier(.2,.8,.2,1),width .68s cubic-bezier(.2,.8,.2,1),padding .5s ease,border-radius .5s ease,transform .68s cubic-bezier(.2,.8,.2,1),box-shadow .5s ease; pointer-events:auto; }
+    .song-stage.compact .record-player { left:auto; top:16px; right:22px; width:316px; padding:10px 13px; transform:none; border-radius:16px; box-shadow:0 12px 35px #0008; }
+    .intro-art { position:relative;height:190px;display:grid;place-items:center;margin-bottom:13px; }
+    .record-disc { position:relative;width:162px;height:162px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle at center,#161619 0 2px,#242428 3px 4px,#111114 5px 6px);box-shadow:0 8px 20px #0004,inset 0 0 0 1px #ffffff20;cursor:pointer; }
+    .record-disc::before { content:"";width:47px;height:47px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#a9d5df 0,#4f9db1 42%,#27677a 100%);border:4px solid #252528;box-shadow:0 0 0 1px #ffffff45; }
+    .tonearm { position:absolute;z-index:2;top:13px;right:calc(50% - 101px);width:91px;height:100px;border-top:6px solid #b4afb5;border-right:6px solid #b4afb5;border-radius:0 12px 0 0;transform:rotate(7deg);transform-origin:top right;filter:drop-shadow(1px 2px 2px #0007);transition:transform .42s ease; }
+    .tonearm.placed { transform:rotate(31deg); }
+    .tonearm::before { content:"";position:absolute;right:-11px;top:-12px;width:16px;height:16px;border-radius:50%;background:#c8c2ca;border:3px solid #625b65; }
+    .tonearm::after { content:"";position:absolute;right:-10px;bottom:-4px;width:11px;height:19px;background:#8c858f;border-radius:2px;transform:rotate(-20deg); }
+    .song-heading { margin:0;color:#c6a374;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase; }
+    .song-name { display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:7px 0 0;padding:5px 0;border:0;background:transparent;color:#f4eef1;font:20px Georgia,serif;cursor:pointer; }
+    .song-name:hover { color:#a9d5df; }
+    .song-artist { margin:0;color:#aaa1aa;font-size:12px; }
+    .song-hint { margin:10px 0 0;color:#aaa1aa;font-size:11px; }
+    .intro-content { max-height:300px;opacity:1;overflow:hidden;transition:max-height .35s ease,opacity .2s ease,transform .35s ease; }
+    .song-stage.compact .intro-content { max-height:0;opacity:0;transform:translateY(-6px); }
+    .dock-row { position:absolute;top:50%;left:12px;right:12px;display:flex;align-items:center;gap:10px;text-align:left;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(7px);transition:opacity .22s ease .16s,transform .3s ease .16s,visibility .22s; }
+    .song-stage.compact .dock-row { opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%); }
+    .record { position:relative;flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle at center,#171519 0 2px,#2c2830 3px 4px,#19171c 5px 6px);box-shadow:0 2px 8px #0007; }
+    .record::before { content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#6aa9b7;border:2px solid #d2e3e6; }
+    .record.spinning,.record-disc.spinning { animation:record-spin 2.6s linear infinite; }
+    @keyframes record-spin { to { transform:rotate(360deg); } }
+    .dock-copy { min-width:0;flex:1; }
+    .dock-label { display:block;color:#c6a374;text-transform:uppercase;letter-spacing:.13em;font-size:9px; }
+    .dock-name { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#f1ebef;font:14px Georgia,serif; }
+    .dock-controls { display:flex;gap:6px; }
+    .dock-button { width:33px;height:33px;border:1px solid #514853;border-radius:50%;background:#39333c;color:#fff;font-size:14px;cursor:pointer; }
+    .dock-button:hover { background:#504652; }
+    .song-error { display:none;color:#f3a0a2;font-size:11px;margin:9px 0 0; }
+    .song-error.visible { display:block; }
+    .song-button:focus-visible,.month:focus-visible,.carousel-arrow:focus-visible,.close:focus-visible,.song-name:focus-visible,.dock-button:focus-visible { outline:2px solid #ff7780; outline-offset:3px; }
+    .section-head { display:none; }
+    h2 { font:500 25px Georgia,serif; margin:0; }
+    .hint { color:var(--muted); font-size:13px; margin:0 0 2px; }
+    .months { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:48px 38px; }
+    .month { cursor:pointer; min-height:155px; border:0; border-radius:3px; background:transparent; padding:12px 0; text-align:left; color:var(--ink); transition:transform .18s,color .18s; }
+    .month:hover { transform:translateY(-2px); color:white; }
+    .month-name { display:block; color:var(--rose); font:300 clamp(23px,2vw,30px) ui-sans-serif,system-ui,sans-serif; }
+    .month-note { display:none; }
+    .memory-section { display:none; }
+    .memory-heading { display:flex; align-items:center; gap:15px; margin-bottom:19px; }
+    .memory-heading h2 { font-size:30px; }
+    .memory-heading .rule { height:1px; background:var(--line); flex:1; }
+    .memory-heading .count { color:var(--muted); font-size:12px; white-space:nowrap; }
+    .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:15px; padding:10px 10px 18px; box-shadow:0 5px 20px #0003; animation:appear .35s both; }
+    .photo { position:relative; height:220px; overflow:hidden; border-radius:9px; display:grid; place-items:center; }
+    .photo::before,.photo::after { content:""; position:absolute; border:1px solid #ffffff70; border-radius:50%; width:180px;height:180px; }
+    .photo::after { width:245px;height:245px; }
+    .photo .symbol { font-size:36px; z-index:1; filter:drop-shadow(0 2px 6px #542a3b28); }
+    .photo .photo-label { position:absolute; bottom:13px; left:15px; color:#fff; text-shadow:0 1px 8px #38273466; font-size:11px; letter-spacing:.13em; text-transform:uppercase; z-index:2; }
+    .photo.s1 { background:linear-gradient(145deg,#efc8bf,#bd899b 56%,#736178); }
+    .photo.s2 { background:linear-gradient(145deg,#e8c8a7,#d48f80 54%,#8a6173); }
+    .photo.s3 { background:linear-gradient(145deg,#c3d2cb,#879e9a 54%,#596d78); }
+    .card-copy { padding:15px 7px 0; }
+    .date { color:var(--rose); font-weight:700; text-transform:uppercase; letter-spacing:.13em; font-size:10px; }
+    .card h3 { font:19px Georgia,serif; margin:7px 0 6px; }
+    .card p { color:var(--muted); line-height:1.55; font-size:13px; margin:0; }
+    .heart { color:var(--rose); float:right; font-size:15px; }
+    footer { display:none; }
+    .overlay { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:24px; background:#100d10a8; opacity:0; visibility:hidden; transition:opacity .28s ease,visibility .28s ease; }
+    .overlay.open { opacity:1; visibility:visible; }
+    .dialog { width:min(900px,100%); max-height:min(88vh,900px); overflow:auto; background:#2b262c; border:1px solid #4c414a; border-radius:22px; box-shadow:0 28px 100px #0009; padding:30px; transform:translateY(16px) scale(.975); opacity:0; transition:transform .32s cubic-bezier(.2,.75,.25,1),opacity .25s ease; }
+    .overlay.open .dialog { transform:translateY(0) scale(1); opacity:1; }
+    .dialog-top { display:flex; justify-content:space-between; align-items:start; margin-bottom:23px; }
+    .dialog-kicker { color:var(--rose); text-transform:uppercase; font-size:11px; font-weight:700; letter-spacing:.17em; }
+    .dialog h2 { margin-top:6px; font-size:36px; }
+    .close { width:40px;height:40px;border:1px solid #554a52;border-radius:50%;background:#39323a;color:white;font-size:23px;cursor:pointer;line-height:1; }
+    .close:hover { background:#51434d; }
+    .carousel { display:grid; grid-template-columns:48px minmax(0,1fr) 48px; align-items:center; gap:14px; }
+    .carousel-arrow { height:48px;width:48px;border:1px solid #554a52;border-radius:50%;background:#39323a;color:white;font-size:28px;cursor:pointer; }
+    .carousel-arrow:hover { background:#51434d; }
+    .carousel-slide { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); align-items:stretch; gap:22px; animation:slide-in .34s cubic-bezier(.2,.75,.25,1) both; }
+    .carousel-slide .photo { height:390px; }
+    .carousel-slide .card-copy { align-self:center; padding:18px; }
+    .carousel-slide .card h3 { font-size:27px; margin:12px 0 9px; }
+    .carousel-slide .card p { font-size:15px; }
+    .carousel-dots { display:flex; justify-content:center; gap:8px; margin-top:19px; }
+    .carousel-dot { width:7px;height:7px;border:0;border-radius:50%;padding:0;background:#685d66;cursor:pointer; }
+    .carousel-dot { transition:background .2s ease,transform .2s ease,width .2s ease; }
+    .carousel-dot.active { background:var(--rose); transform:scale(1.3); width:15px; border-radius:8px; }
+    footer span { color:var(--rose) }
+    @keyframes appear { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }
+    @keyframes slide-in { from {opacity:0;transform:translateX(var(--slide-from, 12px))} to {opacity:1;transform:translateX(0)} }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important} }
+    @media (max-width:900px) { .page {padding-inline:28px} .months {gap:25px 24px} .month {min-height:128px} }
+    @media (max-width:650px) { .page {padding:18px 20px 45px} .hero {padding:45px 0 30px} .months {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px} .month {min-height:78px;padding:10px 0} .month-name {font-size:23px} .dialog {padding:21px 16px;border-radius:17px} .dialog h2 {font-size:30px} .carousel {grid-template-columns:35px minmax(0,1fr) 35px;gap:7px} .carousel-arrow {width:35px;height:35px;font-size:22px} .carousel-slide {grid-template-columns:1fr;gap:0} .carousel-slide .photo {height:245px} .carousel-slide .card-copy {padding:14px 5px 4px} .carousel-slide .card h3 {font-size:22px;margin:7px 0 5px} .carousel-slide .card p {font-size:14px} .song-stage.compact .record-player {top:12px;right:10px;width:min(316px,calc(100vw - 20px));} }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar" aria-label="Breadcrumb"><a class="back" href="../">← Back to us</a><span>A little time capsule</span></nav>
+    <header class="hero">
+      <h1>Our <em>2026</em></h1>
+      <p class="intro">A year made lovely by all the ordinary, extraordinary moments we shared. Pick a month and let’s go back for a little while.</p>
+    </header>
+    <section aria-labelledby="months-title">
+      <div class="section-head"><h2 id="months-title">The year, month by month</h2><p class="hint">Choose a month to open its little collection</p></div>
+      <div class="months" id="months" role="group" aria-label="Months of 2026"></div>
+    </section>
+    <footer>Here’s to every little <span>♡</span> we get to keep.</footer>
+  </main>
+  <div class="song-stage" id="song-stage">
+    <section class="record-player" aria-label="Our song">
+      <div class="intro-content">
+        <div class="intro-art"><button class="record-disc" id="hero-record" type="button" aria-label="Play our song"></button><div class="tonearm" id="tonearm"></div></div>
+        <p class="song-heading">Now playing · our song</p>
+        <button class="song-name" id="song-title" type="button">I Think They Call This Love</button>
+        <p class="song-artist">Elliot James Reay</p>
+        <p class="song-hint" id="song-hint">Tap the song name to listen</p>
+        <p class="song-error" id="song-error" role="status"></p>
+      </div>
+      <div class="dock-row">
+        <div class="record" id="record" aria-hidden="true"></div>
+        <div class="dock-copy"><span class="dock-label">Our song</span><span class="dock-name" id="dock-name"></span></div>
+        <div class="dock-controls"><button class="dock-button" id="play-pause" type="button" aria-label="Pause song">Ⅱ</button></div>
+      </div>
+      <audio id="song-player" src="assets/our-song.mp3" preload="metadata"></audio>
+    </section>
+  </div>
+  <div class="overlay" id="overlay" role="presentation">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+      <div class="dialog-top"><div><div class="dialog-kicker">Our 2026 memories</div><h2 id="memory-title">January</h2></div><button class="close" id="close" type="button" aria-label="Close memories">×</button></div>
+      <div class="carousel" aria-label="Memory photos">
+        <button class="carousel-arrow" id="previous" type="button" aria-label="Previous memory">‹</button>
+        <div id="slide"></div>
+        <button class="carousel-arrow" id="next" type="button" aria-label="Next memory">›</button>
+      </div>
+      <div class="carousel-dots" id="dots" aria-label="Choose a memory"></div>
+    </section>
+  </div>
+  <script>
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    // Swap these sample moments and photo placeholders for your own memories.
+    const memories = {
+      January: [
+        ["01.04.26","Our first little adventure","New year, same favorite person. The best plans are the ones that end with us laughing.","✦","s1","a day out"],
+        ["01.17.26","A slow Sunday","Coffee, cozy socks, and nowhere else we needed to be. My kind of perfect.","☕","s2","slow morning"],
+        ["01.28.26","Just because","A tiny moment that turned into one I want to remember forever.","♡","s3","little things"]
+      ],
+      February: [["02.08.26","Our favorite corner","Some places feel like home because I’m there with you.","♡","s2","date day"],["02.14.26","Love, in the little things","You make every ordinary day feel like it has a little extra sparkle.","✿","s1","valentine day"],["02.22.26","One more for the album","A happy heart and my favorite hand to hold.","✦","s3","together"]],
+      March: [["03.03.26","The long way home","We took the scenic route and somehow found our way into a perfect day.","☼","s3","our walk"],["03.15.26","A table for two","Good food, better company, and stories that went on all evening.","♡","s2","dinner date"],["03.27.26","Little signs of spring","Everything felt a bit brighter with you beside me.","✿","s1","springtime"]]
+    };
+    let currentEntries = [];
+    let currentIndex = 0;
+    let returnFocus = null;
+    const monthRoot = document.getElementById('months');
+    const player = document.getElementById('song-player');
+    const stage = document.getElementById('song-stage');
+    document.getElementById('dock-name').textContent = document.getElementById('song-title').textContent;
+    async function startSong() {
+      try {
+        await player.play();
+        document.getElementById('tonearm').classList.add('placed');
+        window.setTimeout(() => { stage.classList.add('compact'); document.querySelector('.topbar span').style.opacity = '0'; }, 850);
+      } catch { const error = document.getElementById('song-error'); error.textContent = 'Add the song file at assets/our-song.mp3 to play it here.'; error.classList.add('visible'); }
+    }
+    document.getElementById('song-title').addEventListener('click', startSong);
+    document.getElementById('hero-record').addEventListener('click', startSong);
+    document.getElementById('play-pause').addEventListener('click', async () => { if (player.paused) await startSong(); else player.pause(); });
+    player.addEventListener('play', () => { document.getElementById('record').classList.add('spinning'); document.getElementById('hero-record').classList.add('spinning'); document.getElementById('play-pause').textContent = 'Ⅱ'; document.getElementById('play-pause').setAttribute('aria-label','Pause song'); });
+    player.addEventListener('pause', () => { document.getElementById('record').classList.remove('spinning'); document.getElementById('hero-record').classList.remove('spinning'); document.getElementById('play-pause').textContent = '▶'; document.getElementById('play-pause').setAttribute('aria-label','Play song'); });
+    player.addEventListener('ended', () => { document.getElementById('record').classList.remove('spinning'); document.getElementById('hero-record').classList.remove('spinning'); document.getElementById('play-pause').textContent = '▶'; document.getElementById('play-pause').setAttribute('aria-label','Play song'); });
+    months.forEach((month, i) => {
+      const button = document.createElement('button'); button.className='month'; button.type='button'; button.setAttribute('aria-pressed', i===0 ? 'true':'false');
+      button.setAttribute('aria-label', `Open ${month} memories`); button.innerHTML = `<span class="month-name">${month}</span>`;
+      button.addEventListener('click', () => showMonth(month, button)); monthRoot.append(button);
+    });
+    function showMonth(month, selected) {
+      document.querySelectorAll('.month').forEach(b => b.setAttribute('aria-pressed','false'));
+      selected.setAttribute('aria-pressed','true'); document.getElementById('memory-title').textContent=month;
+      const entries = memories[month] || [["A little note","More memories to come","This month is waiting for its favorite photos, places, and little stories. Add the moments that made it yours.","♡","s1","your memory"],["Save this moment","The things we’ll remember","The best memories don’t have to be big. A laugh, a look, a day spent together — they all belong here.","✦","s2","together"],["To be continued","Another page of us","There’s always something lovely worth keeping. This little space is ready when you are.","✿","s3","little joys"]];
+      currentEntries = entries; currentIndex = 0; returnFocus = selected;
+      renderSlide();
+      document.getElementById('overlay').classList.add('open'); document.body.classList.add('modal-open'); document.getElementById('close').focus();
+    }
+    let slideDirection = 1;
+    function renderSlide() {
+      const [date,title,copy,symbol,style,label] = currentEntries[currentIndex];
+      const slide = document.createElement('article');
+      slide.className = 'carousel-slide';
+      slide.style.setProperty('--slide-from', `${slideDirection * 14}px`);
+      slide.innerHTML = `<div class="photo ${style}" role="img" aria-label="Photo placeholder: ${label}"><span class="symbol">${symbol}</span><span class="photo-label">${label}</span></div><div class="card-copy"><span class="date">${date}</span><span class="heart">♡</span><h3>${title}</h3><p>${copy}</p></div>`;
+      document.getElementById('slide').replaceChildren(slide);
+      document.getElementById('dots').innerHTML = currentEntries.map((_, i) => `<button class="carousel-dot ${i === currentIndex ? 'active' : ''}" type="button" aria-label="Show memory ${i + 1}" aria-current="${i === currentIndex ? 'true' : 'false'}"></button>`).join('');
+      document.querySelectorAll('.carousel-dot').forEach((dot, i) => dot.addEventListener('click', () => { currentIndex = i; renderSlide(); }));
+      document.getElementById('previous').disabled = currentEntries.length < 2;
+      document.getElementById('next').disabled = currentEntries.length < 2;
+    }
+    function moveSlide(direction) { currentIndex = (currentIndex + direction + currentEntries.length) % currentEntries.length; slideDirection = direction; renderSlide(); }
+    function closeModal() { document.getElementById('overlay').classList.remove('open'); document.body.classList.remove('modal-open'); if (returnFocus) returnFocus.focus(); }
+    document.getElementById('previous').addEventListener('click', () => moveSlide(-1));
+    document.getElementById('next').addEventListener('click', () => moveSlide(1));
+    document.getElementById('close').addEventListener('click', closeModal);
+    document.getElementById('overlay').addEventListener('click', event => { if (event.target.id === 'overlay') closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1); if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1); });
+  </script>
+</body>
+</html>
