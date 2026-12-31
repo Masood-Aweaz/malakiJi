@@ -11,6 +11,7 @@
     body { margin:0; color:var(--ink); background:#211e22; font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     .page { max-width:1500px; margin:auto; padding:24px 42px 56px; transition:filter .25s ease, transform .25s ease; }
     body.modal-open { overflow:hidden; }
+    body.passcode-open { overflow:hidden; }
     body.modal-open .page { filter:blur(7px) brightness(.58); transform:scale(.99); pointer-events:none; }
     .topbar { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
     .back { color:inherit; text-decoration:none; letter-spacing:.03em; text-transform:none; font-size:14px; }
@@ -62,6 +63,7 @@
     .month:hover { transform:translateY(-2px); color:white; }
     .month-name { display:block; color:var(--rose); font:300 clamp(23px,2vw,30px) ui-sans-serif,system-ui,sans-serif; }
     .month-note { display:none; }
+    .month.locked-month .month-note { display:block; margin-top:7px; color:var(--muted); font-size:11px; letter-spacing:.04em; text-transform:uppercase; }
     .memory-section { display:none; }
     .memory-heading { display:flex; align-items:center; gap:15px; margin-bottom:19px; }
     .memory-heading h2 { font-size:30px; }
@@ -87,6 +89,18 @@
     footer { display:none; }
     .overlay { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:24px; background:#100d10a8; opacity:0; visibility:hidden; transition:opacity .28s ease,visibility .28s ease; }
     .overlay.open { opacity:1; visibility:visible; }
+    .passcode-overlay { position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:22px; background:#100d10d9; backdrop-filter:blur(8px); opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s ease; }
+    .passcode-overlay.open { opacity:1; visibility:visible; }
+    .passcode-dialog { width:min(420px,100%); padding:28px; border:1px solid #4c414a; border-radius:20px; background:#2b262c; box-shadow:0 28px 100px #0009; }
+    .passcode-dialog h2 { margin:0 0 8px; color:var(--ink); font:500 28px Georgia,serif; }
+    .passcode-dialog p { margin:0 0 18px; color:var(--muted); line-height:1.55; font-size:14px; }
+    .passcode-dialog label { display:grid; gap:7px; color:var(--ink); font-size:12px; }
+    .passcode-dialog input { width:100%; padding:12px 13px; border:1px solid #554a52; border-radius:9px; background:#211e22; color:var(--ink); font:inherit; }
+    .passcode-dialog input:focus-visible,.passcode-dialog button:focus-visible { outline:2px solid #ff7780; outline-offset:3px; }
+    .passcode-error { min-height:20px; margin:8px 0 12px!important; color:#f3a0a2!important; font-size:12px!important; }
+    .passcode-actions { display:flex; justify-content:flex-end; gap:10px; }
+    .passcode-actions button { padding:10px 15px; border:1px solid #554a52; border-radius:9px; color:var(--ink); background:#39323a; font:inherit; cursor:pointer; }
+    .passcode-actions button[type="submit"] { border-color:var(--rose); background:var(--rose); color:white; }
     .dialog { width:min(900px,100%); max-height:min(88vh,900px); overflow:auto; background:#2b262c; border:1px solid #4c414a; border-radius:22px; box-shadow:0 28px 100px #0009; padding:30px; transform:translateY(16px) scale(.975); opacity:0; transition:transform .32s cubic-bezier(.2,.75,.25,1),opacity .25s ease; }
     .overlay.open .dialog { transform:translateY(0) scale(1); opacity:1; }
     .dialog-top { display:flex; justify-content:space-between; align-items:start; margin-bottom:23px; }
@@ -154,6 +168,21 @@
         <button class="carousel-arrow" id="next" type="button" aria-label="Next memory">›</button>
       </div>
       <div class="carousel-dots" id="dots" aria-label="Choose a memory"></div>
+    </section>
+  </div>
+  <div class="passcode-overlay" id="passcode-overlay" aria-hidden="true">
+    <section class="passcode-dialog" role="dialog" aria-modal="true" aria-labelledby="passcode-title" aria-describedby="passcode-description">
+      <h2 id="passcode-title">Unlock June</h2>
+      <p id="passcode-description">Enter the passcode to open your June memories.</p>
+      <form id="passcode-form">
+        <label for="month-passcode">Passcode</label>
+        <input id="month-passcode" type="password" autocomplete="off" required>
+        <p class="passcode-error" id="passcode-error" role="alert" aria-live="polite"></p>
+        <div class="passcode-actions">
+          <button id="passcode-cancel" type="button">Cancel</button>
+          <button type="submit">Unlock memories</button>
+        </div>
+      </form>
     </section>
   </div>
   <script src="./supabase-config.js"></script>
