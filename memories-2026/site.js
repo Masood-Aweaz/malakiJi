@@ -32,6 +32,9 @@ let currentIndex = 0;
 let returnFocus = null;
 let slideDirection = 1;
 let memoriesByMonth = {};
+let currentMonth = '';
+let decemberView = 'memory';
+const decemberLetter = 'Your letter will appear here when you share it.';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -52,6 +55,8 @@ function showMonth(month, selected) {
   document.querySelectorAll('.month').forEach(button => button.setAttribute('aria-pressed','false'));
   selected.setAttribute('aria-pressed','true');
   document.getElementById('memory-title').textContent = month;
+  currentMonth = month;
+  decemberView = 'memory';
   currentEntries = memoriesByMonth[month] || placeholderMemories;
   currentIndex = 0;
   returnFocus = selected;
@@ -62,6 +67,44 @@ function showMonth(month, selected) {
 }
 
 function renderSlide() {
+  const dots = document.getElementById('dots');
+  const previous = document.getElementById('previous');
+  const next = document.getElementById('next');
+  if (currentMonth === 'December' && decemberView !== 'memory') {
+    dots.replaceChildren();
+    dots.hidden = true;
+    previous.disabled = false;
+    previous.setAttribute('aria-label', decemberView === 'letter' ? 'Back to envelope' : 'Back to December memory');
+    next.disabled = true;
+    next.hidden = decemberView === 'letter';
+    if (decemberView === 'envelope') {
+      document.getElementById('memory-title').textContent = 'A letter for you';
+      const envelope = document.createElement('button');
+      envelope.type = 'button';
+      envelope.className = 'letter-envelope';
+      envelope.setAttribute('aria-label', 'Open your letter');
+      envelope.innerHTML = '<span class="envelope-paper" aria-hidden="true"></span><span class="envelope-fold" aria-hidden="true"></span><span class="envelope-flap" aria-hidden="true"></span><span class="envelope-heart" aria-hidden="true">♡</span><span class="envelope-label">A little letter for you</span>';
+      envelope.addEventListener('click', () => {
+        decemberView = 'letter';
+        renderSlide();
+      });
+      document.getElementById('slide').replaceChildren(envelope);
+    } else {
+      document.getElementById('memory-title').textContent = 'A letter for you';
+      const letter = document.createElement('article');
+      letter.className = 'december-letter';
+      const heading = document.createElement('h3');
+      heading.textContent = 'My love,';
+      const body = document.createElement('p');
+      body.textContent = decemberLetter;
+      letter.append(heading, body);
+      document.getElementById('slide').replaceChildren(letter);
+    }
+    return;
+  }
+  dots.hidden = false;
+  next.hidden = false;
+  previous.setAttribute('aria-label', 'Previous memory');
   const item = currentEntries[currentIndex];
   const date = item.memory_date ? new Date(`${item.memory_date}T12:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : item.date || '';
   const label = item.tag || 'our memory';
@@ -71,13 +114,30 @@ function renderSlide() {
   slide.style.setProperty('--slide-from', `${slideDirection * 14}px`);
   slide.innerHTML = `<div class="photo ${item.image_path ? 'has-image' : 's1'}" role="img" aria-label="${escapeHtml(label)}">${photo}<span class="photo-label">${escapeHtml(label)}</span></div><div class="card-copy"><span class="date">${escapeHtml(date)}</span><span class="heart">♡</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.caption)}</p></div>`;
   document.getElementById('slide').replaceChildren(slide);
-  document.getElementById('dots').innerHTML = currentEntries.map((_, i) => `<button class="carousel-dot ${i === currentIndex ? 'active' : ''}" type="button" aria-label="Show memory ${i + 1}" aria-current="${i === currentIndex ? 'true' : 'false'}"></button>`).join('');
+  dots.innerHTML = currentEntries.map((_, i) => `<button class="carousel-dot ${i === currentIndex ? 'active' : ''}" type="button" aria-label="Show memory ${i + 1}" aria-current="${i === currentIndex ? 'true' : 'false'}"></button>`).join('');
   document.querySelectorAll('.carousel-dot').forEach((dot, i) => dot.addEventListener('click', () => { currentIndex = i; renderSlide(); }));
-  document.getElementById('previous').disabled = currentEntries.length < 2;
-  document.getElementById('next').disabled = currentEntries.length < 2;
+  previous.disabled = currentEntries.length < 2;
+  next.disabled = currentEntries.length < 2 && !(currentMonth === 'December' && currentEntries.length === 1);
 }
 
 function moveSlide(direction) {
+  if (currentMonth === 'December' && decemberView === 'letter') {
+    if (direction < 0) { decemberView = 'envelope'; renderSlide(); }
+    return;
+  }
+  if (currentMonth === 'December' && decemberView === 'envelope') {
+    if (direction < 0) {
+      decemberView = 'memory';
+      document.getElementById('memory-title').textContent = 'December';
+      renderSlide();
+    }
+    return;
+  }
+  if (direction > 0 && currentMonth === 'December' && currentEntries.length === 1) {
+    decemberView = 'envelope';
+    renderSlide();
+    return;
+  }
   currentIndex = (currentIndex + direction + currentEntries.length) % currentEntries.length;
   slideDirection = direction;
   renderSlide();
