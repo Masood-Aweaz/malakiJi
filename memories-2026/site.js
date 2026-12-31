@@ -1,7 +1,6 @@
 import { supabase as db } from './supabase-client.js';
 
 const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const FUTURE_MONTH_PASSCODE = 'Mine';
 const sampleMemories = {
   January: [
     ['01.04.26','Our first little adventure','New year, same favorite person. The best plans are the ones that end with us laughing.','✦','a day out'],
@@ -32,8 +31,6 @@ let currentIndex = 0;
 let returnFocus = null;
 let slideDirection = 1;
 let memoriesByMonth = {};
-let futureMonthsUnlocked = false;
-let pendingMonth = null;
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -62,53 +59,6 @@ function showMonth(month, selected) {
   document.body.classList.add('modal-open');
   document.getElementById('close').focus();
 }
-
-function requestMonth(month, selected) {
-  if (months.indexOf(month) < 5 || futureMonthsUnlocked) {
-    showMonth(month, selected);
-    return;
-  }
-
-  pendingMonth = { month, selected };
-  document.getElementById('passcode-title').textContent = `Unlock ${month}`;
-  document.getElementById('passcode-description').textContent = `Enter the passcode to open your ${month} memories.`;
-  document.getElementById('passcode-error').textContent = '';
-  document.getElementById('month-passcode').value = '';
-  const gate = document.getElementById('passcode-overlay');
-  gate.setAttribute('aria-hidden', 'false');
-  gate.classList.add('open');
-  document.body.classList.add('passcode-open');
-  document.getElementById('month-passcode').focus();
-}
-
-function closePasscode() {
-  const gate = document.getElementById('passcode-overlay');
-  gate.classList.remove('open');
-  gate.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('passcode-open');
-  pendingMonth?.selected.focus();
-  pendingMonth = null;
-}
-
-document.getElementById('passcode-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const entered = document.getElementById('month-passcode').value.trim();
-  if (entered.toLowerCase() !== FUTURE_MONTH_PASSCODE.toLowerCase()) {
-    document.getElementById('passcode-error').textContent = 'That passcode did not match. Try again.';
-    document.getElementById('month-passcode').select();
-    return;
-  }
-
-  futureMonthsUnlocked = true;
-  const { month, selected } = pendingMonth;
-  document.getElementById('passcode-overlay').classList.remove('open');
-  document.getElementById('passcode-overlay').setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('passcode-open');
-  pendingMonth = null;
-  showMonth(month, selected);
-});
-
-document.getElementById('passcode-cancel').addEventListener('click', closePasscode);
 
 function renderSlide() {
   const item = currentEntries[currentIndex];
@@ -176,12 +126,10 @@ async function loadContent() {
     button.className = 'month';
     button.type = 'button';
     button.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    const gated = i >= 5;
-    button.setAttribute('aria-label', gated ? `Open ${month} memories, passcode required` : `Open ${month} memories`);
-    if (gated) button.classList.add('locked-month');
+    button.setAttribute('aria-label', `Open ${month} memories`);
     const count = memoriesByMonth[month]?.length;
-    button.innerHTML = `<span class="month-name">${month}</span>${gated ? '<span class="month-note">Passcode required</span>' : count ? `<span class="month-note">${count} ${count === 1 ? 'memory' : 'memories'}</span>` : ''}`;
-    button.addEventListener('click', () => requestMonth(month, button));
+    button.innerHTML = `<span class="month-name">${month}</span>${count ? `<span class="month-note">${count} ${count === 1 ? 'memory' : 'memories'}</span>` : ''}`;
+    button.addEventListener('click', () => showMonth(month, button));
     monthRoot.append(button);
   });
 }
@@ -196,11 +144,6 @@ document.getElementById('previous').addEventListener('click', () => moveSlide(-1
 document.getElementById('next').addEventListener('click', () => moveSlide(1));
 document.getElementById('close').addEventListener('click', closeModal);
 document.getElementById('overlay').addEventListener('click', event => { if (event.target.id === 'overlay') closeModal(); });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.body.classList.contains('passcode-open')) closePasscode();
-  else if (event.key === 'Escape') closeModal();
-  if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1);
-  if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1);
-});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1); if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1); });
 
 loadContent();
