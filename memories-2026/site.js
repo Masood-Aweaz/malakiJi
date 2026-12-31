@@ -32,10 +32,6 @@ let currentIndex = 0;
 let returnFocus = null;
 let slideDirection = 1;
 let memoriesByMonth = {};
-let currentMonth = '';
-let showingLetter = false;
-let loveLetter = '';
-let responseReturnFocus = null;
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -56,8 +52,6 @@ function showMonth(month, selected) {
   document.querySelectorAll('.month').forEach(button => button.setAttribute('aria-pressed','false'));
   selected.setAttribute('aria-pressed','true');
   document.getElementById('memory-title').textContent = month;
-  currentMonth = month;
-  showingLetter = false;
   currentEntries = memoriesByMonth[month] || placeholderMemories;
   currentIndex = 0;
   returnFocus = selected;
@@ -68,34 +62,6 @@ function showMonth(month, selected) {
 }
 
 function renderSlide() {
-  const dots = document.getElementById('dots');
-  const previous = document.getElementById('previous');
-  const next = document.getElementById('next');
-  if (showingLetter) {
-    const article = document.createElement('article');
-    article.className = 'love-letter';
-    const kicker = document.createElement('div');
-    kicker.className = 'letter-kicker';
-    kicker.textContent = 'A letter for you';
-    const body = document.createElement('p');
-    body.textContent = loveLetter || 'Your letter will be here soon.';
-    const reply = document.createElement('button');
-    reply.type = 'button';
-    reply.className = 'reply-button';
-    reply.textContent = 'wanna say something to your kuchikooo';
-    reply.addEventListener('click', openResponseDialog);
-    article.append(kicker, body, reply);
-    document.getElementById('slide').replaceChildren(article);
-    dots.replaceChildren();
-    dots.hidden = true;
-    previous.disabled = false;
-    previous.setAttribute('aria-label', 'Back to December memory');
-    next.hidden = true;
-    return;
-  }
-  dots.hidden = false;
-  next.hidden = false;
-  previous.setAttribute('aria-label', 'Previous memory');
   const item = currentEntries[currentIndex];
   const date = item.memory_date ? new Date(`${item.memory_date}T12:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : item.date || '';
   const label = item.tag || 'our memory';
@@ -105,48 +71,16 @@ function renderSlide() {
   slide.style.setProperty('--slide-from', `${slideDirection * 14}px`);
   slide.innerHTML = `<div class="photo ${item.image_path ? 'has-image' : 's1'}" role="img" aria-label="${escapeHtml(label)}">${photo}<span class="photo-label">${escapeHtml(label)}</span></div><div class="card-copy"><span class="date">${escapeHtml(date)}</span><span class="heart">♡</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.caption)}</p></div>`;
   document.getElementById('slide').replaceChildren(slide);
-  dots.innerHTML = currentEntries.map((_, i) => `<button class="carousel-dot ${i === currentIndex ? 'active' : ''}" type="button" aria-label="Show memory ${i + 1}" aria-current="${i === currentIndex ? 'true' : 'false'}"></button>`).join('');
+  document.getElementById('dots').innerHTML = currentEntries.map((_, i) => `<button class="carousel-dot ${i === currentIndex ? 'active' : ''}" type="button" aria-label="Show memory ${i + 1}" aria-current="${i === currentIndex ? 'true' : 'false'}"></button>`).join('');
   document.querySelectorAll('.carousel-dot').forEach((dot, i) => dot.addEventListener('click', () => { currentIndex = i; renderSlide(); }));
-  previous.disabled = currentEntries.length < 2;
-  next.disabled = currentEntries.length < 2 && !(currentMonth === 'December' && currentEntries.length === 1);
+  document.getElementById('previous').disabled = currentEntries.length < 2;
+  document.getElementById('next').disabled = currentEntries.length < 2;
 }
 
 function moveSlide(direction) {
-  if (showingLetter) {
-    if (direction < 0) {
-      showingLetter = false;
-      document.getElementById('memory-title').textContent = currentMonth;
-      renderSlide();
-    }
-    return;
-  }
-  if (direction > 0 && currentMonth === 'December' && currentEntries.length === 1) {
-    showingLetter = true;
-    document.getElementById('memory-title').textContent = 'A letter for you';
-    renderSlide();
-    return;
-  }
   currentIndex = (currentIndex + direction + currentEntries.length) % currentEntries.length;
   slideDirection = direction;
   renderSlide();
-}
-
-function openResponseDialog() {
-  const overlay = document.getElementById('response-overlay');
-  responseReturnFocus = document.querySelector('.reply-button');
-  overlay.hidden = false;
-  overlay.setAttribute('aria-hidden', 'false');
-  document.getElementById('response-status').textContent = '';
-  document.getElementById('response-status').className = 'response-status';
-  document.getElementById('letter-response-form').reset();
-  document.getElementById('letter-response').focus();
-}
-
-function closeResponseDialog() {
-  const overlay = document.getElementById('response-overlay');
-  overlay.hidden = true;
-  overlay.setAttribute('aria-hidden', 'true');
-  responseReturnFocus?.focus();
 }
 
 function closeModal() {
@@ -180,7 +114,6 @@ async function loadContent() {
     if (!settingResult.error && settingResult.data) {
       const settings = settingResult.data;
       document.querySelector('.intro').textContent = settings.intro;
-      loveLetter = settings.love_letter || '';
       setSong(settings.song_title, settings.song_artist, settings.song_path);
     }
   } else {
@@ -211,30 +144,7 @@ player.addEventListener('ended', () => { document.getElementById('record').class
 document.getElementById('previous').addEventListener('click', () => moveSlide(-1));
 document.getElementById('next').addEventListener('click', () => moveSlide(1));
 document.getElementById('close').addEventListener('click', closeModal);
-document.getElementById('response-close').addEventListener('click', closeResponseDialog);
-document.getElementById('response-overlay').addEventListener('click', event => { if (event.target.id === 'response-overlay') closeResponseDialog(); });
-document.getElementById('letter-response-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const field = document.getElementById('letter-response');
-  const status = document.getElementById('response-status');
-  const response = field.value.trim();
-  const submit = event.currentTarget.querySelector('[type="submit"]');
-  if (!response) { status.textContent = 'Write a little something first.'; status.className = 'response-status error'; return; }
-  if (!db) { status.textContent = 'Replies are unavailable right now. Please try again later.'; status.className = 'response-status error'; return; }
-  submit.disabled = true;
-  status.textContent = 'Sending…';
-  status.className = 'response-status';
-  const { error } = await db.from('letter_responses').insert({response});
-  submit.disabled = false;
-  if (error) {
-    status.textContent = 'Could not send your reply. Please try again.';
-    status.className = 'response-status error';
-    return;
-  }
-  field.value = '';
-  status.textContent = 'Your reply has been saved. Thank you ♡';
-});
 document.getElementById('overlay').addEventListener('click', event => { if (event.target.id === 'overlay') closeModal(); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && !document.getElementById('response-overlay').hidden) { closeResponseDialog(); return; } if (event.key === 'Escape') closeModal(); if (!document.getElementById('response-overlay').hidden) return; if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1); if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1); if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1); });
 
 loadContent();
