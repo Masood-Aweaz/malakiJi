@@ -8,6 +8,7 @@ if (!supabase) {
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const form = document.getElementById('memory-form');
   const list = document.getElementById('memory-list');
+  const responseList = document.getElementById('letter-responses');
   const status = document.getElementById('status');
   let editingId = null;
   let selectedImagePath = null;
@@ -29,9 +30,19 @@ if (!supabase) {
     if (error) return tell(error.message, true);
     settings = data || {id:true};
     document.getElementById('intro').value = settings.intro || '';
+    document.getElementById('love-letter-input').value = settings.love_letter || '';
     document.getElementById('song-title-input').value = settings.song_title || '';
     document.getElementById('song-artist-input').value = settings.song_artist || '';
     document.getElementById('current-song').textContent = settings.song_path ? `Current audio: ${settings.song_path.split('/').pop()}` : 'No song uploaded yet.';
+  }
+
+  async function loadLetterResponses() {
+    const { data, error } = await supabase.from('letter_responses').select('id,response,created_at').order('created_at', {ascending:false}).limit(100);
+    if (error) {
+      responseList.innerHTML = `<p class="muted">Could not load replies: ${html(error.message)}</p>`;
+      return;
+    }
+    responseList.innerHTML = data.length ? data.map(row => `<article class="letter-response"><p>${html(row.response)}</p><time datetime="${html(row.created_at)}">${html(new Date(row.created_at).toLocaleString())}</time></article>`).join('') : '<p class="muted">No replies yet.</p>';
   }
 
   function edit(id, rows) {
@@ -117,6 +128,7 @@ if (!supabase) {
       const values = {
         id:true,
         intro:document.getElementById('intro').value.trim(),
+        love_letter:document.getElementById('love-letter-input').value,
         song_title:document.getElementById('song-title-input').value.trim(),
         song_artist:document.getElementById('song-artist-input').value.trim(),
         song_path:songPath,
@@ -145,7 +157,7 @@ if (!supabase) {
       tell(error.message.includes('row-level security') ? 'This account does not have admin access yet. Add the admin role using the SQL instructions.' : error.message, true);
       return;
     }
-    await Promise.all([refresh(), loadSettings()]);
+    await Promise.all([refresh(), loadSettings(), loadLetterResponses()]);
   }
   supabase.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => updateSession(session), 0); });
   supabase.auth.getSession().then(({data}) => updateSession(data.session));

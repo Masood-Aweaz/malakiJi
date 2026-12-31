@@ -36,6 +36,9 @@ textarea { resize:vertical; }
 .admin-memory img { width:62px; height:56px; border-radius:7px; object-fit:cover; background:#453b44; }
 .admin-memory strong { font:17px Georgia,serif; }
 .admin-memory p { color:var(--muted); font-size:12px; margin:5px 0 0; }
+.letter-response { border-top:1px solid #443d44; padding:13px 0 4px; }
+.letter-response p { margin:0; color:#eee4e9; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.letter-response time { display:block; margin-top:8px; color:var(--muted); font-size:12px; }
 .row-actions { display:flex; gap:7px; }
 .setup-note { color:#ddd4da; }
 .setup-note p,.setup-note li { line-height:1.6; color:#c0b7bf; }
