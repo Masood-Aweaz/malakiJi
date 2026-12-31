@@ -12,9 +12,22 @@ if (!supabase) {
   let editingId = null;
   let selectedImagePath = null;
   let settings = null;
+  const defaultUnlockAt = '2026-12-31T23:55';
   const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tell = (message, bad = false) => { status.textContent = message; status.className = bad ? 'status error' : 'status'; };
   const assetUrl = path => supabase.storage.from('memory-assets').getPublicUrl(path).data.publicUrl;
+
+  function toISTInput(value) {
+    if (!value) return defaultUnlockAt;
+    const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));
+    const part = type => parts.find(item => item.type === type)?.value || '';
+    return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+  }
+
+  function fromISTInput(value) {
+    const withSeconds = value.length === 16 ? `${value}:00` : value;
+    return new Date(`${withSeconds}+05:30`).toISOString();
+  }
 
   async function refresh() {
     const { data, error } = await supabase.from('memories').select('*').order('month').order('sort_order').order('memory_date');
@@ -29,6 +42,7 @@ if (!supabase) {
     if (error) return tell(error.message, true);
     settings = data || {id:true};
     document.getElementById('intro').value = settings.intro || '';
+    document.getElementById('letter-unlock-at').value = toISTInput(settings.letter_unlock_at);
     document.getElementById('song-title-input').value = settings.song_title || '';
     document.getElementById('song-artist-input').value = settings.song_artist || '';
     document.getElementById('current-song').textContent = settings.song_path ? `Current audio: ${settings.song_path.split('/').pop()}` : 'No song uploaded yet.';
@@ -117,6 +131,7 @@ if (!supabase) {
       const values = {
         id:true,
         intro:document.getElementById('intro').value.trim(),
+        letter_unlock_at:fromISTInput(document.getElementById('letter-unlock-at').value),
         song_title:document.getElementById('song-title-input').value.trim(),
         song_artist:document.getElementById('song-artist-input').value.trim(),
         song_path:songPath,

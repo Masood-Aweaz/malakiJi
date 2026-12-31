@@ -113,6 +113,9 @@
     .envelope-flap { position:absolute; z-index:2; inset:0 0 auto; height:62%; background:linear-gradient(160deg,#e5a2aa,#c97583); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform .45s ease; }
     .letter-envelope:hover .envelope-paper,.letter-envelope:focus-visible .envelope-paper { transform:translateY(-16px); }
     .letter-envelope:hover .envelope-flap,.letter-envelope:focus-visible .envelope-flap { transform:rotateX(18deg); }
+    .letter-envelope:disabled { cursor:default; filter:saturate(.72); }
+    .letter-envelope:disabled:hover .envelope-paper,.letter-envelope:disabled:focus-visible .envelope-paper { transform:none; }
+    .letter-envelope:disabled:hover .envelope-flap,.letter-envelope:disabled:focus-visible .envelope-flap { transform:none; }
     .envelope-heart { position:absolute; z-index:3; top:46%; left:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:44px;height:44px;border:1px solid #f6c7cb;border-radius:50%;background:#a94459;color:white;font-size:27px; }
     .envelope-label { position:absolute; z-index:3; bottom:18px; font:16px Georgia,serif; text-shadow:0 1px 4px #773b48; }
     .december-letter { width:min(680px,100%); min-height:340px; margin:0 auto; padding:clamp(24px,5vw,52px); border:1px solid #554653; border-radius:16px; background:linear-gradient(145deg,#f5eee5,#eaded7); color:#49353e; box-shadow:0 18px 55px #0003; }

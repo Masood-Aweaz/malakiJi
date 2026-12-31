@@ -34,7 +34,24 @@ let slideDirection = 1;
 let memoriesByMonth = {};
 let currentMonth = '';
 let decemberView = 'memory';
-const decemberLetter = 'Your letter will appear here when you share it.';
+const decemberLetter = `Hello Malaki ji
+
+This year has been the most beautiful year to me as it started with a story to be created with the person I wanna spend my whole life with. Be it the ups and downs we never let each other alone and we’re always with each other no matter what to fix things and make love win over everything. 2026 is always special to us because this is the year which marks our relationship start and it always will be close to us but I know from now on every year will be more special for us because with every year we gonna get close and become one soon 🫣🧿. Alumna barrik.
+
+I just wanna say you one thing my baby girl that I Love You and you rule my whole existence and I happily surrender myself to you as your lover forever in this life and afterlife. ❤️
+
+Be Mine forever ♾️
+
+Waiting to marry you and make you mine soon 🫶
+
+Manifesting a life filled with love and happiness with you baby ❤️
+
+I Love you Safu ❤️
+
+Your bhondu kido
+
+~M`;
+let letterUnlockAt = '2026-12-31T18:25:00.000Z';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -85,10 +102,12 @@ function renderSlide() {
       envelope.setAttribute('aria-label', 'Open your letter');
       envelope.innerHTML = '<span class="envelope-paper" aria-hidden="true"></span><span class="envelope-fold" aria-hidden="true"></span><span class="envelope-flap" aria-hidden="true"></span><span class="envelope-heart" aria-hidden="true">♡</span><span class="envelope-label">A little letter for you</span>';
       envelope.addEventListener('click', () => {
+        if (Date.now() < Date.parse(letterUnlockAt)) return;
         decemberView = 'letter';
         renderSlide();
       });
       document.getElementById('slide').replaceChildren(envelope);
+      updateEnvelopeLock();
     } else {
       document.getElementById('memory-title').textContent = 'A letter for you';
       const letter = document.createElement('article');
@@ -143,6 +162,28 @@ function moveSlide(direction) {
   renderSlide();
 }
 
+function updateEnvelopeLock() {
+  const envelope = document.querySelector('.letter-envelope');
+  if (!envelope) return;
+  const remaining = Date.parse(letterUnlockAt) - Date.now();
+  const label = envelope.querySelector('.envelope-label');
+  if (remaining <= 0) {
+    envelope.disabled = false;
+    envelope.setAttribute('aria-label', 'Open your letter');
+    label.textContent = 'Tap to open your letter';
+    return;
+  }
+  envelope.disabled = true;
+  const totalSeconds = Math.ceil(remaining / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const countdown = [hours, minutes, seconds].map(value => String(value).padStart(2,'0')).join(':');
+  const unlockText = new Date(letterUnlockAt).toLocaleString('en-IN', {timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
+  envelope.setAttribute('aria-label', `Letter sealed. Opens ${unlockText} IST. ${countdown} remaining.`);
+  label.textContent = `Opens in ${countdown}`;
+}
+
 function closeModal() {
   document.getElementById('overlay').classList.remove('open');
   document.body.classList.remove('modal-open');
@@ -174,6 +215,7 @@ async function loadContent() {
     if (!settingResult.error && settingResult.data) {
       const settings = settingResult.data;
       document.querySelector('.intro').textContent = settings.intro;
+      if (settings.letter_unlock_at) letterUnlockAt = settings.letter_unlock_at;
       setSong(settings.song_title, settings.song_artist, settings.song_path);
     }
   } else {
@@ -206,5 +248,6 @@ document.getElementById('next').addEventListener('click', () => moveSlide(1));
 document.getElementById('close').addEventListener('click', closeModal);
 document.getElementById('overlay').addEventListener('click', event => { if (event.target.id === 'overlay') closeModal(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1); if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1); });
+window.setInterval(updateEnvelopeLock, 1000);
 
 loadContent();
