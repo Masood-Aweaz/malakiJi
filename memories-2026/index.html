@@ -111,7 +111,32 @@
     @keyframes slide-in { from {opacity:0;transform:translateX(var(--slide-from, 12px))} to {opacity:1;transform:translateX(0)} }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important} }
     @media (max-width:900px) { .page {padding-inline:28px} .months {gap:25px 24px} .month {min-height:128px} }
-    @media (max-width:650px) { .page {padding:18px 20px 45px} .hero {padding:45px 0 30px} .months {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px} .month {min-height:78px;padding:10px 0} .month-name {font-size:23px} .dialog {padding:21px 16px;border-radius:17px} .dialog h2 {font-size:30px} .carousel {grid-template-columns:35px minmax(0,1fr) 35px;gap:7px} .carousel-arrow {width:35px;height:35px;font-size:22px} .carousel-slide {grid-template-columns:1fr;gap:0} .carousel-slide .photo {height:245px} .carousel-slide .card-copy {padding:14px 5px 4px} .carousel-slide .card h3 {font-size:22px;margin:7px 0 5px} .carousel-slide .card p {font-size:14px} .song-stage.compact .record-player {top:12px;right:10px;width:min(316px,calc(100vw - 20px));} }
+    @media (max-width:650px) {
+      .page {padding:18px 20px 100px}
+      .topbar {gap:12px}
+      .topbar span {display:none}
+      .topbar .back:last-child {margin-left:auto}
+      .hero {padding:40px 0 26px}
+      .intro {font-size:14px;line-height:1.6}
+      .months {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      .month {min-height:86px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+      .month:hover {background:var(--plum)}
+      .month-name {font-size:20px}
+      .month-note {display:block;margin-top:5px;color:var(--muted);font-size:10px;letter-spacing:.03em}
+      .dialog {max-height:calc(100dvh - 112px);padding:19px 14px;border-radius:17px}
+      .dialog-top {margin-bottom:14px}
+      .dialog h2 {font-size:28px}
+      .carousel {grid-template-columns:30px minmax(0,1fr) 30px;gap:5px}
+      .carousel-arrow {width:30px;height:38px;border-radius:10px;font-size:22px}
+      .carousel-slide {grid-template-columns:1fr;gap:0}
+      .carousel-slide .photo {height:clamp(185px,36vh,280px)}
+      .carousel-slide .card-copy {padding:12px 5px 4px}
+      .carousel-slide .card h3 {font-size:21px;margin:7px 0 5px}
+      .carousel-slide .card p {font-size:14px;line-height:1.5}
+      .carousel-dots {margin-top:14px}
+      .overlay {z-index:15;padding:12px}
+      .song-stage.compact .record-player {left:50%;top:auto;right:auto;bottom:max(12px,env(safe-area-inset-bottom));width:min(316px,calc(100vw - 20px));transform:translateX(-50%)}
+    }
   </style>
 </head>
 <body>
