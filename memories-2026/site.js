@@ -24,6 +24,7 @@ const placeholderMemories = [
   { title:'To be continued', caption:'There’s always something lovely worth keeping. This little space is ready when you are.', tag:'little joys', symbol:'✿' }
 ];
 const player = document.getElementById('song-player');
+player.loop = true;
 const stage = document.getElementById('song-stage');
 const monthRoot = document.getElementById('months');
 let currentEntries = [];
