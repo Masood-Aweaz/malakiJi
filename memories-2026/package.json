@@ -1,0 +1,13 @@
+{
+	"name": "malakiji-memories",
+	"private": true,
+	"version": "1.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "node scripts/dev.mjs",
+		"build": "node scripts/build.mjs"
+	},
+	"devDependencies": {
+		"supabase": "^3.8.0"
+	}
+}

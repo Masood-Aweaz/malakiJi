@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211e22">
+  <title>Admin · Our 2026</title>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><a href="./">← View memories</a><p class="eyebrow">Our 2026</p><h1>Memory editor</h1></div>
+      <button id="logout" class="quiet-button" type="button" hidden>Sign out</button>
+    </header>
+
+    <section id="setup-message" class="panel setup-note" hidden>
+      <h2>Connect Supabase first</h2>
+      <p>Add your project URL and publishable key to <code>.env.local</code>, then run the database setup migration after we inspect the hosted project. The migration includes the tables, storage bucket, access rules, and admin role setup.</p>
+    </section>
+
+    <section id="login-panel" class="panel login-panel">
+      <h2>Sign in to edit</h2>
+      <p class="muted">Use the admin email and password you created in Supabase Authentication.</p>
+      <form id="login-form" class="stack-form">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div id="editor-panel" hidden>
+      <section class="panel">
+        <div class="section-title"><div><p class="eyebrow">The collection</p><h2>Add or edit a memory</h2></div></div>
+        <form id="memory-form" class="editor-grid">
+          <label>Month<select name="month" required>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select></label>
+          <label>Date<input name="memory_date" type="date"></label>
+          <label class="span-two">Title<input name="title" maxlength="120" required placeholder="A slow Sunday"></label>
+          <label class="span-two">Story<textarea name="caption" rows="3" maxlength="1000" placeholder="A few words about this moment"></textarea></label>
+          <label>Tagline / photo tag<input name="tag" maxlength="80" placeholder="coffee date"></label>
+          <label>Order in month<input name="sort_order" type="number" value="0" min="0"></label>
+          <label class="upload-field span-two"><span id="image-label">Choose a photo</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+          <div class="form-actions span-two"><button class="primary-button" type="submit">Save memory</button><button id="cancel-edit" class="quiet-button" type="button" hidden>Cancel edit</button></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <p class="eyebrow">Your memories</p><h2>Uploaded photos</h2>
+        <div id="memory-list" class="admin-list"></div>
+      </section>
+
+      <section class="panel">
+        <p class="eyebrow">The page and the song</p><h2>Site settings</h2>
+        <form id="settings-form" class="editor-grid">
+          <label class="span-two">Opening tagline<textarea id="intro" rows="3" maxlength="500"></textarea></label>
+          <label>Song title<input id="song-title-input" maxlength="160"></label>
+          <label>Artist<input id="song-artist-input" maxlength="160"></label>
+          <p id="current-song" class="muted span-two"></p>
+          <label class="upload-field span-two">Replace song audio<input id="song-file" type="file" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav"></label>
+          <div class="form-actions span-two"><button class="primary-button" type="submit">Save site settings</button></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel setup-note">
+      <h2>Finish admin sign-in setup</h2>
+      <p>The Supabase tables and photo/audio storage are connected. Create your login in <a href="https://supabase.com/dashboard/project/wzbhskuivzmrmaoetlxw/auth/users" target="_blank" rel="noreferrer">Supabase Authentication → Users</a>, then grant it admin access in the Supabase SQL Editor:</p>
+      <pre><code>update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'YOUR_EMAIL';</code></pre>
+      <ol>
+        <li>Replace <code>YOUR_EMAIL</code> with the email you used to create the user.</li>
+        <li>Sign out and back in here so the new admin role is loaded.</li>
+        <li>The gallery and uploaded assets are public; only this admin account can add, edit, or delete them.</li>
+      </ol>
+    </section>
+  </main>
+  <script src="./supabase-config.js"></script>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

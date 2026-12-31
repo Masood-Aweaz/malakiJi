@@ -73,6 +73,8 @@
     .photo::before,.photo::after { content:""; position:absolute; border:1px solid #ffffff70; border-radius:50%; width:180px;height:180px; }
     .photo::after { width:245px;height:245px; }
     .photo .symbol { font-size:36px; z-index:1; filter:drop-shadow(0 2px 6px #542a3b28); }
+    .photo.has-image::before,.photo.has-image::after { display:none; }
+    .memory-image { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
     .photo .photo-label { position:absolute; bottom:13px; left:15px; color:#fff; text-shadow:0 1px 8px #38273466; font-size:11px; letter-spacing:.13em; text-transform:uppercase; z-index:2; }
     .photo.s1 { background:linear-gradient(145deg,#efc8bf,#bd899b 56%,#736178); }
     .photo.s2 { background:linear-gradient(145deg,#e8c8a7,#d48f80 54%,#8a6173); }
@@ -114,7 +116,7 @@
 </head>
 <body>
   <main class="page">
-    <nav class="topbar" aria-label="Breadcrumb"><a class="back" href="../">← Back to us</a><span>A little time capsule</span></nav>
+    <nav class="topbar" aria-label="Breadcrumb"><a class="back" href="../">← Back to us</a><span>A little time capsule</span><a class="back" href="./admin.html">Admin</a></nav>
     <header class="hero">
       <h1>Our <em>2026</em></h1>
       <p class="intro">A year made lovely by all the ordinary, extraordinary moments we shared. Pick a month and let’s go back for a little while.</p>
@@ -154,71 +156,7 @@
       <div class="carousel-dots" id="dots" aria-label="Choose a memory"></div>
     </section>
   </div>
-  <script>
-    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-    // Swap these sample moments and photo placeholders for your own memories.
-    const memories = {
-      January: [
-        ["01.04.26","Our first little adventure","New year, same favorite person. The best plans are the ones that end with us laughing.","✦","s1","a day out"],
-        ["01.17.26","A slow Sunday","Coffee, cozy socks, and nowhere else we needed to be. My kind of perfect.","☕","s2","slow morning"],
-        ["01.28.26","Just because","A tiny moment that turned into one I want to remember forever.","♡","s3","little things"]
-      ],
-      February: [["02.08.26","Our favorite corner","Some places feel like home because I’m there with you.","♡","s2","date day"],["02.14.26","Love, in the little things","You make every ordinary day feel like it has a little extra sparkle.","✿","s1","valentine day"],["02.22.26","One more for the album","A happy heart and my favorite hand to hold.","✦","s3","together"]],
-      March: [["03.03.26","The long way home","We took the scenic route and somehow found our way into a perfect day.","☼","s3","our walk"],["03.15.26","A table for two","Good food, better company, and stories that went on all evening.","♡","s2","dinner date"],["03.27.26","Little signs of spring","Everything felt a bit brighter with you beside me.","✿","s1","springtime"]]
-    };
-    let currentEntries = [];
-    let currentIndex = 0;
-    let returnFocus = null;
-    const monthRoot = document.getElementById('months');
-    const player = document.getElementById('song-player');
-    const stage = document.getElementById('song-stage');
-    document.getElementById('dock-name').textContent = document.getElementById('song-title').textContent;
-    async function startSong() {
-      try {
-        await player.play();
-        document.getElementById('tonearm').classList.add('placed');
-        window.setTimeout(() => { stage.classList.add('compact'); document.querySelector('.topbar span').style.opacity = '0'; }, 850);
-      } catch { const error = document.getElementById('song-error'); error.textContent = 'Add the song file at assets/our-song.mp3 to play it here.'; error.classList.add('visible'); }
-    }
-    document.getElementById('song-title').addEventListener('click', startSong);
-    document.getElementById('hero-record').addEventListener('click', startSong);
-    document.getElementById('play-pause').addEventListener('click', async () => { if (player.paused) await startSong(); else player.pause(); });
-    player.addEventListener('play', () => { document.getElementById('record').classList.add('spinning'); document.getElementById('hero-record').classList.add('spinning'); document.getElementById('play-pause').textContent = 'Ⅱ'; document.getElementById('play-pause').setAttribute('aria-label','Pause song'); });
-    player.addEventListener('pause', () => { document.getElementById('record').classList.remove('spinning'); document.getElementById('hero-record').classList.remove('spinning'); document.getElementById('play-pause').textContent = '▶'; document.getElementById('play-pause').setAttribute('aria-label','Play song'); });
-    player.addEventListener('ended', () => { document.getElementById('record').classList.remove('spinning'); document.getElementById('hero-record').classList.remove('spinning'); document.getElementById('play-pause').textContent = '▶'; document.getElementById('play-pause').setAttribute('aria-label','Play song'); });
-    months.forEach((month, i) => {
-      const button = document.createElement('button'); button.className='month'; button.type='button'; button.setAttribute('aria-pressed', i===0 ? 'true':'false');
-      button.setAttribute('aria-label', `Open ${month} memories`); button.innerHTML = `<span class="month-name">${month}</span>`;
-      button.addEventListener('click', () => showMonth(month, button)); monthRoot.append(button);
-    });
-    function showMonth(month, selected) {
-      document.querySelectorAll('.month').forEach(b => b.setAttribute('aria-pressed','false'));
-      selected.setAttribute('aria-pressed','true'); document.getElementById('memory-title').textContent=month;
-      const entries = memories[month] || [["A little note","More memories to come","This month is waiting for its favorite photos, places, and little stories. Add the moments that made it yours.","♡","s1","your memory"],["Save this moment","The things we’ll remember","The best memories don’t have to be big. A laugh, a look, a day spent together — they all belong here.","✦","s2","together"],["To be continued","Another page of us","There’s always something lovely worth keeping. This little space is ready when you are.","✿","s3","little joys"]];
-      currentEntries = entries; currentIndex = 0; returnFocus = selected;
-      renderSlide();
-      document.getElementById('overlay').classList.add('open'); document.body.classList.add('modal-open'); document.getElementById('close').focus();
-    }
-    let slideDirection = 1;
-    function renderSlide() {
-      const [date,title,copy,symbol,style,label] = currentEntries[currentIndex];
-      const slide = document.createElement('article');
-      slide.className = 'carousel-slide';
-      slide.style.setProperty('--slide-from', `${slideDirection * 14}px`);
-      slide.innerHTML = `<div class="photo ${style}" role="img" aria-label="Photo placeholder: ${label}"><span class="symbol">${symbol}</span><span class="photo-label">${label}</span></div><div class="card-copy"><span class="date">${date}</span><span class="heart">♡</span><h3>${title}</h3><p>${copy}</p></div>`;
-      document.getElementById('slide').replaceChildren(slide);
-      document.getElementById('dots').innerHTML = currentEntries.map((_, i) => `<button class="carousel-dot ${i === currentIndex ? 'active' : ''}" type="button" aria-label="Show memory ${i + 1}" aria-current="${i === currentIndex ? 'true' : 'false'}"></button>`).join('');
-      document.querySelectorAll('.carousel-dot').forEach((dot, i) => dot.addEventListener('click', () => { currentIndex = i; renderSlide(); }));
-      document.getElementById('previous').disabled = currentEntries.length < 2;
-      document.getElementById('next').disabled = currentEntries.length < 2;
-    }
-    function moveSlide(direction) { currentIndex = (currentIndex + direction + currentEntries.length) % currentEntries.length; slideDirection = direction; renderSlide(); }
-    function closeModal() { document.getElementById('overlay').classList.remove('open'); document.body.classList.remove('modal-open'); if (returnFocus) returnFocus.focus(); }
-    document.getElementById('previous').addEventListener('click', () => moveSlide(-1));
-    document.getElementById('next').addEventListener('click', () => moveSlide(1));
-    document.getElementById('close').addEventListener('click', closeModal);
-    document.getElementById('overlay').addEventListener('click', event => { if (event.target.id === 'overlay') closeModal(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); if (document.body.classList.contains('modal-open') && event.key === 'ArrowLeft') moveSlide(-1); if (document.body.classList.contains('modal-open') && event.key === 'ArrowRight') moveSlide(1); });
-  </script>
+  <script src="./supabase-config.js"></script>
+  <script type="module" src="./site.js"></script>
 </body>
 </html>
